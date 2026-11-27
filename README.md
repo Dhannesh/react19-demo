@@ -1,16 +1,100 @@
-# React + Vite
+# React 19 :: use()
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+It is a built-in React API (introduced in React 19) that allows you to read a value from a Promise or Context.
+It is particularly useful when working with asynchronous data and Context API.
+Let's understand it step by step using your DummyJSON Products API.
 
-Currently, two official plugins are available:
+Normally, when we fetch data from an API, we use useEffect() and useState().
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```
+const [products, setProducts] = useState([]);
 
-## React Compiler
+useEffect(() => {
+  const fetchProducts = async () => {
+    try {
+      const res = await fetch("https://dummyjson.com/products");
+      const data = await res.json();
+      setProducts(data.products);
+    } catch (error) {
+      console.error("Failed to fetch products:", error);
+    }
+  };
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+  fetchProducts();
+}, []);
+```
 
-## Expanding the ESLint configuration
+React 19 provides another approach using `use()`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```
+const data = use(productsPromise);
+```
+
+### Here, use() reads the Promise.
+
+- If the Promise is pending, React suspends rendering.
+- If the Promise is fulfilled, React returns its resolved value.
+- If the Promise is rejected, React throws the error to the nearest Error Boundary.
+
+### Using use() with an API
+
+#### Step 1: Create an API function
+
+```
+const fetchProducts = async () => {
+  const response = await fetch(
+    "https://dummyjson.com/products"
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch products");
+  }
+
+  return response.json();
+};
+```
+
+#### Step 2: Create a Promise
+
+```
+const productsPromise = fetchProducts();
+```
+
+This executes the API request and returns a Promise.
+
+#### Step 3: Read the Promise using use()
+
+```
+import { use, Suspense } from "react";
+
+const ProductList = () => {
+
+  const data = use(productsPromise);
+
+  return (
+    <div>
+      {data.products.map(product => (
+        <h3 key={product.id}>
+          {product.title}
+        </h3>
+      ))}
+    </div>
+  );
+};
+```
+
+#### Step 4: Use Suspense
+
+```
+const App = () => {
+  return (
+    <Suspense fallback={<h2>Loading products...</h2>}>
+      <ProductList />
+    </Suspense>
+  );
+};
+```
+
+### How does use() work internally?
+
+![alt text](./image.png)
