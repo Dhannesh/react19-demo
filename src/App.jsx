@@ -1,5 +1,6 @@
 import CartProducts from "./CartItems";
 import Products from "./ProductList";
+import ProductsOld from "./ProductsOld";
 
 const App = () => {
   return (
@@ -7,6 +8,7 @@ const App = () => {
       <h1>React 19 Development</h1>
       <Products />
       {/* <CartProducts /> */}
+      {/* <ProductsOld /> */}
     </>
   );
 };
